@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Statistik Permohonan Calon – PPA PUO</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1f2328;
+      min-height: 100vh;
+    }
+    header {
+      background: #1a3a6b;
+      color: #fff;
+      padding: 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    header p  { font-size: 13px; opacity: 0.75; }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 24px 32px 0;
+    }
+    .kpi {
+      flex: 1 1 160px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .kpi .num  { font-size: 36px; font-weight: 700; color: #1a3a6b; }
+    .kpi .lbl  { font-size: 12px; color: #57606a; margin-top: 4px; }
+    .kpi.green .num { color: #16a34a; }
+    .kpi.orange .num { color: #d97706; }
+    .kpi.red .num  { color: #dc2626; }
+    .kpi.grey .num  { color: #6b7280; }
+
+    .charts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 32px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      flex: 1 1 340px;
+    }
+    .card h2 { font-size: 13px; font-weight: 600; color: #57606a; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .chart-box { width: 100%; height: 300px; }
+
+    .table-section { padding: 0 32px 32px; }
+    .card-table { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:20px; }
+    .card-table h2 { font-size:13px; font-weight:600; color:#57606a; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { background:#f7f8fa; padding:10px 12px; text-align:left; font-weight:600; border-bottom:2px solid #e5e7eb; }
+    td { padding:10px 12px; border-bottom:1px solid #f0f2f5; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display:inline-block; padding:2px 10px; border-radius:12px; font-size:11px; font-weight:600;
+    }
+    .badge.lulus      { background:#dcfce7; color:#15803d; }
+    .badge.semakan    { background:#fef9c3; color:#a16207; }
+    .badge.lengkap    { background:#fee2e2; color:#b91c1c; }
+    .badge.batal      { background:#f3f4f6; color:#6b7280; }
+
+    footer { text-align:center; font-size:11px; color:#9ca3af; padding:20px; border-top:1px solid #e5e7eb; background:#fff; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏢 Dashboard Statistik Permohonan Calon Apel.a</h1>
+  <p>Pusat Penilaian Apel.a (PPA) – PUO &nbsp;|&nbsp; Dikemaskini: November 2026</p>
+</header>
+
+<!-- KPI Cards -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="num">10</div>
+    <div class="lbl">Jumlah Permohonan</div>
+  </div>
+  <div class="kpi green">
+    <div class="num">4</div>
+    <div class="lbl">✅ Lulus</div>
+  </div>
+  <div class="kpi orange">
+    <div class="num">3</div>
+    <div class="lbl">🔄 Dalam Semakan</div>
+  </div>
+  <div class="kpi red">
+    <div class="num">2</div>
+    <div class="lbl">⚠️ Tidak Lengkap</div>
+  </div>
+  <div class="kpi grey">
+    <div class="num">1</div>
+    <div class="lbl">❌ Batal Permohonan</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="card">
+    <h2>A. Status Permohonan</h2>
+    <div class="chart-box" id="chartStatus"></div>
+  </div>
+  <div class="card">
+    <h2>B. Bidang Kelayakan</h2>
+    <div class="chart-box" id="chartBidang"></div>
+  </div>
+  <div class="card">
+    <h2>C. Trend Pendaftaran (Januari 2026)</h2>
+    <div class="chart-box" id="chartTrend"></div>
+  </div>
+</div>
+
+<!-- Data Table -->
+<div class="table-section">
+  <div class="card-table">
+    <h2>D. Senarai Calon</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama Calon</th>
+          <th>No. KP</th>
+          <th>Tarikh Daftar</th>
+          <th>Bidang Kelayakan</th>
+          <th>Status</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td>Aiman Hakim bin Roslan</td><td>000101-10-5001</td><td>01/01/2026</td>
+          <td>Diploma Kej. Mekatronik</td>
+          <td><span class="badge lulus">Lulus</span></td>
+          <td>Dokumen lengkap; menunggu tindakan seterusnya.</td>
+        </tr>
+        <tr>
+          <td>2</td><td>Nur Aisyah binti Zulkifli</td><td>000215-08-5002</td><td>02/01/2026</td>
+          <td>Diploma Kej. Elektrik</td>
+          <td><span class="badge semakan">Dalam Semakan</span></td>
+          <td>Permohonan sedang disemak oleh pihak PPA.</td>
+        </tr>
+        <tr>
+          <td>3</td><td>Muhammad Danish bin Azman</td><td>000327-06-5003</td><td>03/01/2026</td>
+          <td>Diploma Kej. Mekanikal</td>
+          <td><span class="badge lengkap">Tidak Lengkap</span></td>
+          <td>Salinan sijil akademik perlu dimuat naik semula.</td>
+        </tr>
+        <tr>
+          <td>4</td><td>Siti Nurin binti Hamdan</td><td>000412-14-5004</td><td>04/01/2026</td>
+          <td>Diploma Kej. Awam</td>
+          <td><span class="badge lulus">Lulus</span></td>
+          <td>Memenuhi syarat kelayakan yang ditetapkan.</td>
+        </tr>
+        <tr>
+          <td>5</td><td>Haziq Firdaus bin Kamal</td><td>000523-10-5005</td><td>05/01/2026</td>
+          <td>Diploma Teknologi Maklumat</td>
+          <td><span class="badge semakan">Dalam Semakan</span></td>
+          <td>Menunggu pengesahan maklumat kelayakan.</td>
+        </tr>
+        <tr>
+          <td>6</td><td>Nurul Iman binti Shahril</td><td>000614-08-5006</td><td>08/01/2026</td>
+          <td>Sijil Kemahiran Malaysia (SKM)</td>
+          <td><span class="badge batal">Batal Permohonan</span></td>
+          <td>Calon menarik balik permohonan atas pilihan sendiri.</td>
+        </tr>
+        <tr>
+          <td>7</td><td>Amirul Syafiq bin Rahman</td><td>000725-06-5007</td><td>10/01/2026</td>
+          <td>Diploma Kej. Elektronik</td>
+          <td><span class="badge lulus">Lulus</span></td>
+          <td>Permohonan lengkap dan telah diluluskan.</td>
+        </tr>
+        <tr>
+          <td>8</td><td>Farah Nadia binti Ismail</td><td>000816-14-5008</td><td>12/01/2026</td>
+          <td>Diploma Kej. Mekatronik</td>
+          <td><span class="badge lengkap">Tidak Lengkap</span></td>
+          <td>Menunggu transkrip akademik terkini.</td>
+        </tr>
+        <tr>
+          <td>9</td><td>Adam Irfan bin Mohd Noor</td><td>000927-10-5009</td><td>16/01/2026</td>
+          <td>Diploma Kej. Pembuatan</td>
+          <td><span class="badge semakan">Dalam Semakan</span></td>
+          <td>Semakan dokumen sokongan masih berjalan.</td>
+        </tr>
+        <tr>
+          <td>10</td><td>Puteri Balqis binti Azmi</td><td>001008-08-5010</td><td>18/01/2026</td>
+          <td>Diploma Kej. Mekanikal</td>
+          <td><span class="badge lulus">Lulus</span></td>
+          <td>Semua maklumat dan dokumen telah disahkan.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>Pusat Penilaian Apel.a (PPA) PUO &nbsp;·&nbsp; Dijana oleh IBM Bob</footer>
+
+<script>
+  // Chart A — Status (Pie)
+  var cStatus = echarts.init(document.getElementById('chartStatus'));
+  cStatus.setOption({
+    tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+    legend: { bottom: 0, left: 'center', textStyle: { fontSize: 11 } },
+    color: ['#16a34a','#d97706','#dc2626','#9ca3af'],
+    series: [{
+      type: 'pie',
+      radius: ['40%','70%'],
+      avoidLabelOverlap: true,
+      label: { show: true, formatter: '{b}\n{c} ({d}%)', fontSize: 11 },
+      data: [
+        { name:'Lulus', value:4 },
+        { name:'Dalam Semakan', value:3 },
+        { name:'Tidak Lengkap', value:2 },
+        { name:'Batal Permohonan', value:1 }
+      ]
+    }]
+  });
+
+  // Chart B — Bidang (Horizontal Bar)
+  var cBidang = echarts.init(document.getElementById('chartBidang'));
+  cBidang.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: '35%', right: '8%', top: '5%', bottom: '8%' },
+    color: ['#3b82d4'],
+    xAxis: { type: 'value', minInterval: 1 },
+    yAxis: {
+      type: 'category',
+      axisLabel: { fontSize: 10 },
+      data: ['SKM','Pembuatan','Elektronik','Teknologi Maklumat','Awam','Elektrik','Mekanikal','Mekatronik']
+    },
+    series: [{
+      type: 'bar',
+      barMaxWidth: 28,
+      label: { show: true, position: 'right', fontSize: 11 },
+      data: [1,1,1,1,1,1,2,2]
+    }]
+  });
+
+  // Chart C — Trend (Line/Bar by date)
+  var cTrend = echarts.init(document.getElementById('chartTrend'));
+  cTrend.setOption({
+    tooltip: { trigger: 'axis' },
+    color: ['#1a3a6b'],
+    grid: { left: '8%', right: '5%', bottom: '15%', top: '8%' },
+    xAxis: {
+      type: 'category',
+      axisLabel: { rotate: 35, fontSize: 10 },
+      data: ['01 Jan','02 Jan','03 Jan','04 Jan','05 Jan','08 Jan','10 Jan','12 Jan','16 Jan','18 Jan']
+    },
+    yAxis: { type: 'value', minInterval: 1, name: 'Bil. Calon' },
+    series: [{
+      name: 'Daftar',
+      type: 'bar',
+      barMaxWidth: 30,
+      label: { show: true, position: 'top', fontSize: 11 },
+      data: [1,1,1,1,1,1,1,1,1,1]
+    }]
+  });
+
+  // Responsive resize
+  window.addEventListener('resize', function() {
+    cStatus.resize(); cBidang.resize(); cTrend.resize();
+  });
+</script>
+</body>
+</html>
